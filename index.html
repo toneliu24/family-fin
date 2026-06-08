@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#0c0c14" />
+<title>家庭財務</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0f1117; overflow: hidden; }
+  #root { height: 100%; }
+  input, select, button { font-family: 'DM Sans', sans-serif; }
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+  ::placeholder { color: #3a3a4a; }
+  input:focus, select:focus { border-color: #c8b97a88 !important; outline: none; }
+  .del-btn:hover { border-color: #d88a8a !important; color: #d88a8a !important; }
+  @keyframes fadeIn { from { transform: translateY(7px); } to { transform: translateY(0); } }
+  .panel { animation: fadeIn .28s ease both; }
+  @keyframes saveFlash { 0%,100% { opacity: 0; } 18%,82% { opacity: 1; } }
+  .saved-badge { animation: saveFlash 1.2s ease; }
+  .bar-fill { transition: width .6s cubic-bezier(.4,0,.2,1); }
+  div::-webkit-scrollbar { width: 0; height: 0; }
+</style>
+</head>
+<body>
+<script>window.DEPLOY_MODE = true;</script>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" data-presets="react">
+;(function(){
+// @ds-adherence-ignore -- omelette starter scaffold (raw elements/hex/px by design)
+
+/* BEGIN USAGE */
+// iOS.jsx — Simplified iOS 26 (Liquid Glass) device frame
+// Based on the iOS 26 UI Kit + Figma status bar spec. No assets, no deps.
+// Exports (to window): IOSDevice, IOSStatusBar, IOSNavBar, IOSGlassPill, IOSList, IOSListRow, IOSKeyboard
+//
+// Usage — wrap your screen content in <IOSDevice> to get the bezel, status bar
+// and home indicator (props: title, dark, keyboard):
+//
+//   <IOSDevice title="Settings">
+//     ...your screen content...
+//   </IOSDevice>
+//   <IOSDevice dark title="Search" keyboard>…</IOSDevice>
+/* END USAGE */
+
+// ─────────────────────────────────────────────────────────────
+// Status bar
+// ─────────────────────────────────────────────────────────────
+function IOSStatusBar({ dark = false, time = '9:41' }) {
+  const c = dark ? '#fff' : '#000';
+  return (
+    <div style={{
+      display: 'flex', gap: 154, alignItems: 'center', justifyContent: 'center',
+      padding: '21px 24px 19px', boxSizing: 'border-box',
+      position: 'relative', zIndex: 20, width: '100%',
+    }}>
+      <div style={{ flex: 1, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 1.5 }}>
+        <span style={{
+          fontFamily: '-apple-system, "SF Pro", system-ui', fontWeight: 590,
+          fontSize: 17, lineHeight: '22px', color: c,
+        }}>{time}</span>
+      </div>
+      <div style={{ flex: 1, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, paddingTop: 1, paddingRight: 1 }}>
+        <svg width="19" height="12" viewBox="0 0 19 12">
+          <rect x="0" y="7.5" width="3.2" height="4.5" rx="0.7" fill={c}/>
+          <rect x="4.8" y="5" width="3.2" height="7" rx="0.7" fill={c}/>
+          <rect x="9.6" y="2.5" width="3.2" height="9.5" rx="0.7" fill={c}/>
+          <rect x="14.4" y="0" width="3.2" height="12" rx="0.7" fill={c}/>
+        </svg>
+        <svg width="17" height="12" viewBox="0 0 17 12">
+          <path d="M8.5 3.2C10.8 3.2 12.9 4.1 14.4 5.6L15.5 4.5C13.7 2.7 11.2 1.5 8.5 1.5C5.8 1.5 3.3 2.7 1.5 4.5L2.6 5.6C4.1 4.1 6.2 3.2 8.5 3.2Z" fill={c}/>
+          <path d="M8.5 6.8C9.9 6.8 11.1 7.3 12 8.2L13.1 7.1C11.8 5.9 10.2 5.1 8.5 5.1C6.8 5.1 5.2 5.9 3.9 7.1L5 8.2C5.9 7.3 7.1 6.8 8.5 6.8Z" fill={c}/>
+          <circle cx="8.5" cy="10.5" r="1.5" fill={c}/>
+        </svg>
+        <svg width="27" height="13" viewBox="0 0 27 13">
+          <rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke={c} strokeOpacity="0.35" fill="none"/>
+          <rect x="2" y="2" width="20" height="9" rx="2" fill={c}/>
+          <path d="M25 4.5V8.5C25.8 8.2 26.5 7.2 26.5 6.5C26.5 5.8 25.8 4.8 25 4.5Z" fill={c} fillOpacity="0.4"/>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Liquid glass pill — blur + tint + shine
+// ─────────────────────────────────────────────────────────────
+function IOSGlassPill({ children, dark = false, style = {} }) {
+  return (
+    <div style={{
+      height: 44, minWidth: 44, borderRadius: 9999,
+      position: 'relative', overflow: 'hidden',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      boxShadow: dark
+        ? '0 2px 6px rgba(0,0,0,0.35), 0 6px 16px rgba(0,0,0,0.2)'
+        : '0 1px 3px rgba(0,0,0,0.07), 0 3px 10px rgba(0,0,0,0.06)',
+      ...style,
+    }}>
+      {/* blur + tint */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 9999,
+        backdropFilter: 'blur(12px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+        background: dark ? 'rgba(120,120,128,0.28)' : 'rgba(255,255,255,0.5)',
+      }} />
+      {/* shine */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 9999,
+        boxShadow: dark
+          ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15), inset -1px -1px 1px rgba(255,255,255,0.08)'
+          : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+        border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)',
+      }} />
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', padding: '0 4px' }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Navigation bar — glass pills + large title
+// ─────────────────────────────────────────────────────────────
+function IOSNavBar({ title = 'Title', dark = false, trailingIcon = true }) {
+  const muted = dark ? 'rgba(255,255,255,0.6)' : '#404040';
+  const text = dark ? '#fff' : '#000';
+  const pillIcon = (content) => (
+    <IOSGlassPill dark={dark}>
+      <div style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {content}
+      </div>
+    </IOSGlassPill>
+  );
+  return (
+    <div style={{
+      display: 'flex', flexDirection: 'column', gap: 10,
+      paddingTop: 62, paddingBottom: 10, position: 'relative', zIndex: 5,
+    }}>
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '0 16px',
+      }}>
+        {/* back chevron */}
+        {pillIcon(
+          <svg width="12" height="20" viewBox="0 0 12 20" fill="none" style={{ marginLeft: -1 }}>
+            <path d="M10 2L2 10l8 8" stroke={muted} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        )}
+        {/* trailing ellipsis */}
+        {trailingIcon && pillIcon(
+          <svg width="22" height="6" viewBox="0 0 22 6">
+            <circle cx="3" cy="3" r="2.5" fill={muted}/>
+            <circle cx="11" cy="3" r="2.5" fill={muted}/>
+            <circle cx="19" cy="3" r="2.5" fill={muted}/>
+          </svg>
+        )}
+      </div>
+      {/* large title */}
+      <div style={{
+        padding: '0 16px',
+        fontFamily: '-apple-system, system-ui',
+        fontSize: 34, fontWeight: 700, lineHeight: '41px',
+        color: text, letterSpacing: 0.4,
+      }}>{title}</div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Grouped list (inset card, r:26) + row (52px)
+// ─────────────────────────────────────────────────────────────
+function IOSListRow({ title, detail, icon, chevron = true, isLast = false, dark = false }) {
+  const text = dark ? '#fff' : '#000';
+  const sec = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const ter = dark ? 'rgba(235,235,245,0.3)' : 'rgba(60,60,67,0.3)';
+  const sep = dark ? 'rgba(84,84,88,0.65)' : 'rgba(60,60,67,0.12)';
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', minHeight: 52,
+      padding: '0 16px', position: 'relative',
+      fontFamily: '-apple-system, system-ui', fontSize: 17,
+      letterSpacing: -0.43,
+    }}>
+      {icon && (
+        <div style={{
+          width: 30, height: 30, borderRadius: 7, background: icon,
+          marginRight: 12, flexShrink: 0,
+        }} />
+      )}
+      <div style={{ flex: 1, color: text }}>{title}</div>
+      {detail && <span style={{ color: sec, marginRight: 6 }}>{detail}</span>}
+      {chevron && (
+        <svg width="8" height="14" viewBox="0 0 8 14" style={{ flexShrink: 0 }}>
+          <path d="M1 1l6 6-6 6" stroke={ter} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      )}
+      {!isLast && (
+        <div style={{
+          position: 'absolute', bottom: 0, right: 0,
+          left: icon ? 58 : 16, height: 0.5, background: sep,
+        }} />
+      )}
+    </div>
+  );
+}
+
+function IOSList({ header, children, dark = false }) {
+  const hc = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const bg = dark ? '#1C1C1E' : '#fff';
+  return (
+    <div>
+      {header && (
+        <div style={{
+          fontFamily: '-apple-system, system-ui', fontSize: 13,
+          color: hc, textTransform: 'uppercase',
+          padding: '8px 36px 6px', letterSpacing: -0.08,
+        }}>{header}</div>
+      )}
+      <div style={{
+        background: bg, borderRadius: 26,
+        margin: '0 16px', overflow: 'hidden',
+      }}>{children}</div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Device frame
+// ─────────────────────────────────────────────────────────────
+function IOSDevice({
+  children, width = 402, height = 874, dark = false,
+  title, keyboard = false,
+}) {
+  return (
+    <div style={{
+      width, height, borderRadius: 48, overflow: 'hidden',
+      position: 'relative', background: dark ? '#000' : '#F2F2F7',
+      boxShadow: '0 40px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.12)',
+      fontFamily: '-apple-system, system-ui, sans-serif',
+      WebkitFontSmoothing: 'antialiased',
+    }}>
+      {/* dynamic island */}
+      <div style={{
+        position: 'absolute', top: 11, left: '50%', transform: 'translateX(-50%)',
+        width: 126, height: 37, borderRadius: 24, background: '#000', zIndex: 50,
+      }} />
+      {/* status bar (absolute) */}
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
+        <IOSStatusBar dark={dark} />
+      </div>
+      {/* nav + content */}
+      <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+        {title !== undefined && <IOSNavBar title={title} dark={dark} />}
+        <div style={{ flex: 1, overflow: 'auto' }}>{children}</div>
+        {keyboard && <IOSKeyboard dark={dark} />}
+      </div>
+      {/* home indicator — always on top */}
+      <div style={{
+        position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 60,
+        height: 34, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
+        paddingBottom: 8, pointerEvents: 'none',
+      }}>
+        <div style={{
+          width: 139, height: 5, borderRadius: 100,
+          background: dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.25)',
+        }} />
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Keyboard — iOS 26 liquid glass
+// ─────────────────────────────────────────────────────────────
+function IOSKeyboard({ dark = false }) {
+  const glyph = dark ? 'rgba(255,255,255,0.7)' : '#595959';
+  const sugg = dark ? 'rgba(255,255,255,0.6)' : '#333';
+  const keyBg = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.85)';
+
+  // special-key icons
+  const icons = {
+    shift: <svg width="19" height="17" viewBox="0 0 19 17"><path d="M9.5 1L1 9.5h4.5V16h8V9.5H18L9.5 1z" fill={glyph}/></svg>,
+    del: <svg width="23" height="17" viewBox="0 0 23 17"><path d="M7 1h13a2 2 0 012 2v11a2 2 0 01-2 2H7l-6-7.5L7 1z" fill="none" stroke={glyph} strokeWidth="1.6" strokeLinejoin="round"/><path d="M10 5l7 7M17 5l-7 7" stroke={glyph} strokeWidth="1.6" strokeLinecap="round"/></svg>,
+    ret: <svg width="20" height="14" viewBox="0 0 20 14"><path d="M18 1v6H4m0 0l4-4M4 7l4 4" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  };
+
+  const key = (content, { w, flex, ret, fs = 25, k } = {}) => (
+    <div key={k} style={{
+      height: 42, borderRadius: 8.5,
+      flex: flex ? 1 : undefined, width: w, minWidth: 0,
+      background: ret ? '#08f' : keyBg,
+      boxShadow: '0 1px 0 rgba(0,0,0,0.075)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontFamily: '-apple-system, "SF Compact", system-ui',
+      fontSize: fs, fontWeight: 458, color: ret ? '#fff' : glyph,
+    }}>{content}</div>
+  );
+
+  const row = (keys, pad = 0) => (
+    <div style={{ display: 'flex', gap: 6.5, justifyContent: 'center', padding: `0 ${pad}px` }}>
+      {keys.map(l => key(l, { flex: true, k: l }))}
+    </div>
+  );
+
+  return (
+    <div style={{
+      position: 'relative', zIndex: 15, borderRadius: 27, overflow: 'hidden',
+      padding: '11px 0 2px',
+      display: 'flex', flexDirection: 'column', alignItems: 'center',
+      boxShadow: dark
+        ? '0 -2px 20px rgba(0,0,0,0.09)'
+        : '0 -1px 6px rgba(0,0,0,0.018), 0 -3px 20px rgba(0,0,0,0.012)',
+    }}>
+      {/* liquid glass bg — same recipe as nav pills */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 27,
+        backdropFilter: 'blur(12px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+        background: dark ? 'rgba(120,120,128,0.14)' : 'rgba(255,255,255,0.25)',
+      }} />
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 27,
+        boxShadow: dark
+          ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15)'
+          : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+        border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)',
+        pointerEvents: 'none',
+      }} />
+
+      {/* autocorrect bar */}
+      <div style={{
+        display: 'flex', gap: 20, alignItems: 'center',
+        padding: '8px 22px 13px', width: '100%', boxSizing: 'border-box',
+        position: 'relative',
+      }}>
+        {['"The"', 'the', 'to'].map((w, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <div style={{ width: 1, height: 25, background: '#ccc', opacity: 0.3 }} />}
+            <div style={{
+              flex: 1, textAlign: 'center',
+              fontFamily: '-apple-system, system-ui', fontSize: 17,
+              color: sugg, letterSpacing: -0.43, lineHeight: '22px',
+            }}>{w}</div>
+          </React.Fragment>
+        ))}
+      </div>
+
+      {/* key layout */}
+      <div style={{
+        display: 'flex', flexDirection: 'column', gap: 13,
+        padding: '0 6.5px', width: '100%', boxSizing: 'border-box',
+        position: 'relative',
+      }}>
+        {row(['q','w','e','r','t','y','u','i','o','p'])}
+        {row(['a','s','d','f','g','h','j','k','l'], 20)}
+        <div style={{ display: 'flex', gap: 14.25, alignItems: 'center' }}>
+          {key(icons.shift, { w: 45, k: 'shift' })}
+          <div style={{ display: 'flex', gap: 6.5, flex: 1 }}>
+            {['z','x','c','v','b','n','m'].map(l => key(l, { flex: true, k: l }))}
+          </div>
+          {key(icons.del, { w: 45, k: 'del' })}
+        </div>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          {key('ABC', { w: 92.25, fs: 18, k: 'abc' })}
+          {key('', { flex: true, k: 'space' })}
+          {key(icons.ret, { w: 92.25, ret: true, k: 'ret' })}
+        </div>
+      </div>
+
+      {/* bottom spacer (emoji+mic area, icons omitted) */}
+      <div style={{ height: 56, width: '100%', position: 'relative' }} />
+    </div>
+  );
+}
+
+Object.assign(window, {
+  IOSDevice, IOSStatusBar, IOSNavBar, IOSGlassPill, IOSList, IOSListRow, IOSKeyboard,
+});
+
+})();
+</script>
+
+<script type="text/babel" data-presets="react">
+;(function(){
+// ── ui.jsx ── shared constants, styles, charts, small components ──────
+// All exported to window for the other babel scripts to use.
+
+// ── Domain constants ────────────────────────────────────────────────
+const PAYERS = ["老公付", "老婆付", "共同扣"];
+const PAYER_COLOR = { "老公付": "#7a9ab8", "老婆付": "#c08aa8", "共同扣": "#c8b97a" };
+const PAYER_BG    = { "老公付": "#7a9ab818", "老婆付": "#c08aa818", "共同扣": "#c8b97a18" };
+
+const OWNERS = ["老公", "老婆", "共同"];
+const OWNER_COLOR = { "老公": "#7a9ab8", "老婆": "#c08aa8", "共同": "#c8b97a" };
+const OWNER_BG    = { "老公": "#7a9ab818", "老婆": "#c08aa818", "共同": "#c8b97a18" };
+
+// category palette (money flow)
+const CAT = {
+  income:  "#7fb88f",
+  fixed:   "#7a9ab8",
+  big:     "#c0867f",
+  cc:      "#c0a07f",
+  saving:  "#7fb8b0",
+  invest:  "#9a86c0",
+  avail:   "#c8b97a",
+};
+
+// ── Helpers ─────────────────────────────────────────────────────────
+const fmt = (n) => (n === "" || isNaN(Number(n))) ? "—" : "NT$" + Number(n).toLocaleString("zh-TW");
+const fmtShort = (n) => {
+  const v = Number(n) || 0;
+  if (Math.abs(v) >= 10000) return (v / 10000).toFixed(v % 10000 === 0 ? 0 : 1) + "萬";
+  if (Math.abs(v) >= 1000)  return (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + "k";
+  return String(v);
+};
+const num = (v) => (v === "" ? 0 : Number(v) || 0);
+
+let idC = 200;
+const uid = () => ++idC;
+
+// ── Charts ──────────────────────────────────────────────────────────
+// Donut: segments [{value, color}] — draws ring, returns svg
+function Donut({ segments, size = 132, thickness = 16, children }) {
+  const total = segments.reduce((s, x) => s + x.value, 0);
+  const r = (size - thickness) / 2;
+  const C = 2 * Math.PI * r;
+  let acc = 0;
+  return (
+    <div style={{ position: "relative", width: size, height: size }}>
+      <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#20202c" strokeWidth={thickness} />
+        {total > 0 && segments.map((s, i) => {
+          if (s.value <= 0) return null;
+          const len = (s.value / total) * C;
+          const off = acc;
+          acc += len;
+          return (
+            <circle key={i} cx={size/2} cy={size/2} r={r} fill="none"
+              stroke={s.color} strokeWidth={thickness}
+              strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-off}
+              strokeLinecap="butt"
+              style={{ transition: "stroke-dasharray .7s cubic-bezier(.4,0,.2,1), stroke-dashoffset .7s cubic-bezier(.4,0,.2,1)" }} />
+          );
+        })}
+      </svg>
+      <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column",
+        alignItems:"center", justifyContent:"center", textAlign:"center" }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// Gauge: 270° arc, pct 0..100
+function Gauge({ pct, size = 184, thickness = 14, color = "#c8b97a", track = "#20202c", children }) {
+  const r = (size - thickness) / 2;
+  const start = 135, sweep = 270;
+  const C = 2 * Math.PI * r;
+  const arcLen = (sweep / 360) * C;
+  const fillLen = (Math.min(100, Math.max(0, pct)) / 100) * arcLen;
+  return (
+    <div style={{ position:"relative", width:size, height:size }}>
+      <svg width={size} height={size} style={{ transform:`rotate(${start}deg)` }}>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={track} strokeWidth={thickness}
+          strokeDasharray={`${arcLen} ${C}`} strokeLinecap="round" />
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={thickness}
+          strokeDasharray={`${fillLen} ${C}`} strokeLinecap="round"
+          style={{ transition:"stroke-dasharray .8s cubic-bezier(.4,0,.2,1)" }} />
+      </svg>
+      <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column",
+        alignItems:"center", justifyContent:"center", textAlign:"center" }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// Horizontal stacked flow bar: parts [{value,color,label}]
+function FlowBar({ parts, height = 14 }) {
+  const total = parts.reduce((s, p) => s + Math.max(0, p.value), 0) || 1;
+  return (
+    <div style={{ display:"flex", height, borderRadius:height/2, overflow:"hidden", background:"#1a1a24" }}>
+      {parts.map((p, i) => p.value > 0 && (
+        <div key={i} title={p.label} style={{ width:`${(p.value/total)*100}%`, background:p.color,
+          transition:"width .7s cubic-bezier(.4,0,.2,1)" }} />
+      ))}
+    </div>
+  );
+}
+
+// Area trend line chart for savings history
+function AreaTrend({ data, height = 168, lines }) {
+  // data: [{label, ...series}], lines: [{key,color,dash}]
+  const w = 320, pad = { t: 12, r: 8, b: 22, l: 8 };
+  const iw = w - pad.l - pad.r, ih = height - pad.t - pad.b;
+  const allVals = data.flatMap(d => lines.map(l => d[l.key] || 0));
+  const max = Math.max(1, ...allVals);
+  const n = data.length;
+  const xAt = (i) => pad.l + (n <= 1 ? iw/2 : (i/(n-1))*iw);
+  const yAt = (v) => pad.t + ih - (v/max)*ih;
+  return (
+    <svg viewBox={`0 0 ${w} ${height}`} width="100%" height={height} preserveAspectRatio="xMidYMid meet">
+      <defs>
+        {lines.map((l,li) => (
+          <linearGradient key={li} id={`g${li}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={l.color} stopOpacity="0.28" />
+            <stop offset="100%" stopColor={l.color} stopOpacity="0" />
+          </linearGradient>
+        ))}
+      </defs>
+      {[0.25,0.5,0.75].map((g,i)=>(
+        <line key={i} x1={pad.l} x2={w-pad.r} y1={pad.t+ih*g} y2={pad.t+ih*g} stroke="#1c1c28" strokeWidth="1" />
+      ))}
+      {lines.map((l,li) => {
+        const pts = data.map((d,i)=>[xAt(i), yAt(d[l.key]||0)]);
+        const line = pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+        const area = line + ` L ${xAt(n-1).toFixed(1)} ${pad.t+ih} L ${xAt(0).toFixed(1)} ${pad.t+ih} Z`;
+        return (
+          <g key={li}>
+            {!l.dash && <path d={area} fill={`url(#g${li})`} />}
+            <path d={line} fill="none" stroke={l.color} strokeWidth={l.dash?2:2.4}
+              strokeDasharray={l.dash?"5 4":"none"} strokeLinejoin="round" strokeLinecap="round" />
+            {pts.map((p,i)=>(<circle key={i} cx={p[0]} cy={p[1]} r={l.dash?3:3.2} fill={l.color} />))}
+          </g>
+        );
+      })}
+      {data.map((d,i)=>(
+        <text key={i} x={xAt(i)} y={height-6} fill="#5a5a6a" fontSize="10" textAnchor="middle"
+          fontFamily="'DM Sans',sans-serif">{d.label}</text>
+      ))}
+    </svg>
+  );
+}
+
+// ── Icons (simple line glyphs for tab bar) ──────────────────────────
+const Icon = ({ name, size = 23, color = "currentColor", sw = 1.7 }) => {
+  const p = { fill:"none", stroke:color, strokeWidth:sw, strokeLinecap:"round", strokeLinejoin:"round" };
+  const paths = {
+    dashboard: <><circle cx="12" cy="12" r="8.2" {...p}/><path d="M12 12 L12 3.8 M12 12 L18 16.4" {...p}/></>,
+    income:    <><path d="M3.5 8.5h17v10a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 18.5z" {...p}/><path d="M3.5 8.5l5-4.5 3.5 4.5" {...p}/><circle cx="16.5" cy="14" r="1.5" {...p}/></>,
+    fixed:     <><rect x="5" y="10.5" width="14" height="9.5" rx="2" {...p}/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" {...p}/></>,
+    big:       <><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6-2-1.3z" {...p}/><path d="M9 8h6M9 11.5h6" {...p}/></>,
+    savings:   <><path d="M4 19.5c4-9 8-12.5 16-13.5-1 8-4.5 13-13 13.5" {...p}/><path d="M4 19.5c0-4 1.5-7 4-9" {...p}/></>,
+  };
+  return <svg width={size} height={size} viewBox="0 0 24 24">{paths[name]}</svg>;
+};
+
+// ── Small components ────────────────────────────────────────────────
+function PayerBadge({ payer, small }) {
+  const color = PAYER_COLOR[payer]||"#888", bg = PAYER_BG[payer]||"#88888818";
+  return <span style={{ background:bg, border:"1px solid "+color+"55", color, borderRadius:20,
+    padding:small?"2px 8px":"3px 11px", fontSize:small?10.5:11.5, fontWeight:600, whiteSpace:"nowrap" }}>{payer}</span>;
+}
+function PayerSelect({ value, onChange }) {
+  const color = PAYER_COLOR[value]||"#888";
+  return <select value={value} onChange={e=>onChange(e.target.value)}
+    style={{ background:"#1c1c28", border:"1px solid "+color+"55", borderRadius:9, color,
+      padding:"9px 4px", fontSize:11.5, flexShrink:0, width:64, height:40, fontWeight:600 }}>
+    {PAYERS.map(p=><option key={p} value={p}>{p}</option>)}
+  </select>;
+}
+function OwnerBadge({ owner, small }) {
+  const color = OWNER_COLOR[owner]||"#888", bg = OWNER_BG[owner]||"#88888818";
+  return <span style={{ background:bg, border:"1px solid "+color+"55", color, borderRadius:20,
+    padding:small?"2px 8px":"3px 11px", fontSize:small?10.5:11.5, fontWeight:600, whiteSpace:"nowrap" }}>{owner}</span>;
+}
+function OwnerSelect({ value, onChange }) {
+  const color = OWNER_COLOR[value]||"#888";
+  return <select value={value} onChange={e=>onChange(e.target.value)}
+    style={{ background:"#1c1c28", border:"1px solid "+color+"55", borderRadius:9, color,
+      padding:"9px 4px", fontSize:11.5, flexShrink:0, width:58, height:40, fontWeight:600 }}>
+    {OWNERS.map(p=><option key={p} value={p}>{p}</option>)}
+  </select>;
+}
+
+function AmtInput({ value, onChange, onEnter, placeholder="金額", width=104 }) {
+  return (
+    <div style={{ position:"relative", display:"flex", alignItems:"center" }}>
+      <span style={{ position:"absolute", left:9, fontSize:11, color:"#5a5a6a", pointerEvents:"none", zIndex:1 }}>NT$</span>
+      <input type="number" inputMode="numeric" value={value} onChange={e=>onChange(e.target.value)}
+        placeholder={placeholder} onKeyDown={e=>e.key==="Enter"&&onEnter&&onEnter()}
+        style={{ ...SS.editInput, paddingLeft:33, width, textAlign:"right" }} />
+    </div>
+  );
+}
+
+function IncomeRow({ label, value, onChange, color="#b0b0c0", sub }) {
+  return (
+    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
+      padding:"11px 0", borderBottom:"1px solid #1b1b26" }}>
+      <div>
+        <div style={{ fontSize:14, color }}>{label}</div>
+        {sub && <div style={{ fontSize:11, color:"#4a4a5a", marginTop:2 }}>{sub}</div>}
+      </div>
+      <div style={{ position:"relative", display:"flex", alignItems:"center" }}>
+        <span style={{ position:"absolute", left:9, fontSize:11, color:"#5a5a6a", pointerEvents:"none", zIndex:1 }}>NT$</span>
+        <input type="number" inputMode="numeric" value={value} onChange={e=>onChange(e.target.value)} placeholder="0"
+          style={{ ...SS.editInput, paddingLeft:33, width:140, textAlign:"right", fontSize:15 }} />
+      </div>
+    </div>
+  );
+}
+
+function SummaryCard({ label, value, color, accent }) {
+  return (
+    <div style={{ background:"#14141e", border:"1px solid "+color+"33", borderRadius:14, padding:"12px 12px", position:"relative", overflow:"hidden" }}>
+      <div style={{ position:"absolute", left:0, top:12, bottom:12, width:3, borderRadius:3, background:color, opacity:accent?1:0.55 }} />
+      <div style={{ color:"#5e5e6e", fontSize:10.5, letterSpacing:1, marginBottom:5, paddingLeft:6 }}>{label}</div>
+      <div style={{ color, fontSize:16, fontFamily:"'DM Serif Display',serif", fontVariantNumeric:"tabular-nums", paddingLeft:6 }}>{value}</div>
+    </div>
+  );
+}
+
+function LegendDot({ color, label, value }) {
+  return (
+    <div style={{ display:"flex", alignItems:"center", gap:8, fontSize:12.5 }}>
+      <span style={{ width:9, height:9, borderRadius:3, background:color, flexShrink:0 }} />
+      <span style={{ flex:1, color:"#b8b8c8" }}>{label}</span>
+      <span style={{ color:"#e0dce8", fontVariantNumeric:"tabular-nums" }}>{value}</span>
+    </div>
+  );
+}
+
+// ── Shared styles ───────────────────────────────────────────────────
+const SS = {
+  section:{ background:"#12121c", border:"1px solid #1e1e2a", borderRadius:16, padding:"15px 14px", marginBottom:11 },
+  sectionTitle:{ fontSize:10.5, color:"#6a6a7a", letterSpacing:2, textTransform:"uppercase", marginBottom:11, fontWeight:600 },
+  listRow:{ display:"flex", justifyContent:"space-between", padding:"8px 0", borderBottom:"1px solid #1b1b26", fontSize:13.5 },
+  totalRow:{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"14px 16px", background:"#0c0c14", borderRadius:13, fontSize:14.5, fontWeight:600, color:"#a0a0b0", border:"1px solid #1a1a24" },
+  editRow:{ display:"flex", gap:7, alignItems:"center", marginBottom:7 },
+  editInput:{ background:"#1c1c28", border:"1px solid #2a2a3a", borderRadius:9, color:"#e0dce8", padding:"9px 11px", fontSize:13.5, outline:"none", width:"100%", height:40, transition:"border-color .2s" },
+  delBtn:{ background:"none", border:"1px solid #2a2a3a", borderRadius:8, color:"#5a5a6a", width:40, height:40, cursor:"pointer", fontSize:12, flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", transition:"all .15s" },
+  addBtn:{ background:"#c8b97a22", border:"1px solid #c8b97a55", borderRadius:8, color:"#c8b97a", width:40, height:40, cursor:"pointer", fontSize:18, flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" },
+};
+
+Object.assign(window, {
+  PAYERS, PAYER_COLOR, PAYER_BG, OWNERS, OWNER_COLOR, OWNER_BG, CAT,
+  fmt, fmtShort, num, uid,
+  Donut, Gauge, FlowBar, AreaTrend, Icon,
+  PayerBadge, PayerSelect, OwnerBadge, OwnerSelect, AmtInput, IncomeRow, SummaryCard, LegendDot,
+  SS,
+});
+
+})();
+</script>
+
+<script type="text/babel" data-presets="react">
+;(function(){
+// ── dashboards.jsx ── three overview variants ───────────────────────
+const { CAT, fmt, fmtShort, num, Donut, Gauge, FlowBar, AreaTrend,
+        SummaryCard, PayerBadge, OwnerBadge, LegendDot, SS } = window;
+
+// build spending categories from model
+function spendCats(m) {
+  return [
+    { key:"fixed",  label:"固定支出", value:m.totalFixed,  color:CAT.fixed },
+    { key:"big",    label:"大筆支出", value:m.totalBig,    color:CAT.big },
+    { key:"cc",     label:"信用卡",   value:m.totalCC,     color:CAT.cc },
+    { key:"saving", label:"儲蓄",     value:m.totalSaving, color:CAT.saving },
+    { key:"invest", label:"投資",     value:m.totalInvest, color:CAT.invest },
+  ].filter(c => c.value > 0);
+}
+
+function HeroLine({ m }) {
+  const empty = m.totalIncome === 0 && m.totalOut === 0;
+  return (
+    <>
+      <div style={{ fontSize:10.5, color:"#6a6a7a", letterSpacing:2, textTransform:"uppercase", marginBottom:7 }}>本月可用金額</div>
+      <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:42, letterSpacing:-1, lineHeight:1,
+        color: m.available>=0 ? "#d6c785" : "#e08a8a" }}>
+        {empty ? "—" : fmt(m.available)}
+      </div>
+    </>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════
+// A — 精緻卡片版
+// ════════════════════════════════════════════════════════════════════
+function DashboardA({ m }) {
+  return (
+    <div className="panel">
+      <div style={{ background:"linear-gradient(150deg,#1b1b2c,#141420)", border:"1px solid #2a2a3a",
+        borderRadius:20, padding:"22px 20px 18px", marginBottom:12 }}>
+        <HeroLine m={m} />
+        <div style={{ fontSize:12, color:"#5a5a6a", margin:"8px 0 16px" }}>
+          每週可花費約 {m.available>0 ? fmt(Math.round(m.available/4)) : "—"}
+        </div>
+        <div style={{ background:"#242430", borderRadius:5, height:6, overflow:"hidden" }}>
+          <div className="bar-fill" style={{ height:"100%", borderRadius:5, minWidth:2, width:m.pctSpent+"%",
+            background: m.pctSpent>90?"#e08a8a":m.pctSpent>70?"#e0a86a":"#c8b97a" }} />
+        </div>
+        <div style={{ display:"flex", justifyContent:"space-between", fontSize:10.5, color:"#4a4a5a", marginTop:6 }}>
+          <span>已支出 {m.pctSpent.toFixed(0)}%</span>
+          <span>剩餘 {(100-m.pctSpent).toFixed(0)}%</span>
+        </div>
+      </div>
+
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:9, marginBottom:11 }}>
+        <SummaryCard label="總收入"   value={fmt(m.totalIncome)} color={CAT.income} accent />
+        <SummaryCard label="固定支出" value={fmt(m.totalFixed)}  color={CAT.fixed} />
+        <SummaryCard label="大筆支出" value={fmt(m.totalBig)}    color={CAT.big} />
+        <SummaryCard label="信用卡費" value={fmt(m.totalCC)}     color={CAT.cc} />
+        <SummaryCard label="儲蓄"     value={fmt(m.totalSaving)} color={CAT.saving} />
+        <SummaryCard label="投資"     value={fmt(m.totalInvest)} color={CAT.invest} />
+      </div>
+
+      <div style={SS.section}>
+        <div style={SS.sectionTitle}>固定支出 · 付款分配</div>
+        {m.payerSummary.filter(p=>p.total>0).map(({payer,total})=>(
+          <div key={payer} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 0", borderBottom:"1px solid #1b1b26" }}>
+            <PayerBadge payer={payer} />
+            <span style={{ color:"#e0dce8", fontVariantNumeric:"tabular-nums", fontSize:14 }}>{fmt(total)}</span>
+          </div>
+        ))}
+        {m.payerSummary.every(p=>p.total===0) && <div style={{ color:"#3a3a4a", fontSize:13, padding:"6px 0" }}>尚無資料</div>}
+      </div>
+
+      {m.bigExpenses.length>0 && (
+        <div style={SS.section}>
+          <div style={SS.sectionTitle}>本月大筆支出</div>
+          {m.bigExpenses.map(e=>(
+            <div key={e.id} style={{ display:"flex", alignItems:"center", gap:9, padding:"8px 0", borderBottom:"1px solid #1b1b26" }}>
+              <OwnerBadge owner={e.owner} small />
+              <span style={{ flex:1, color:"#c0c0d0", fontSize:13.5 }}>{e.label}</span>
+              <span style={{ color:"#e0cb84", fontSize:13.5, fontVariantNumeric:"tabular-nums" }}>{fmt(e.amount)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════
+// B — 金流分配版 (where the money goes)
+// ════════════════════════════════════════════════════════════════════
+function DashboardB({ m }) {
+  const cats = spendCats(m);
+  const parts = [...cats];
+  if (m.available > 0) parts.push({ key:"avail", label:"剩餘可用", value:m.available, color:CAT.avail });
+  const denom = m.totalIncome > 0 ? m.totalIncome : (m.totalOut || 1);
+
+  return (
+    <div className="panel">
+      <div style={{ background:"linear-gradient(150deg,#1b1b2c,#141420)", border:"1px solid #2a2a3a",
+        borderRadius:20, padding:"20px 20px 18px", marginBottom:12 }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:16 }}>
+          <div>
+            <div style={{ fontSize:10.5, color:"#6a6a7a", letterSpacing:2, textTransform:"uppercase", marginBottom:7 }}>家庭總收入</div>
+            <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:34, letterSpacing:-1, lineHeight:1, color:CAT.income }}>
+              {m.totalIncome===0 ? "—" : fmt(m.totalIncome)}
+            </div>
+          </div>
+          <div style={{ textAlign:"right" }}>
+            <div style={{ fontSize:10.5, color:"#6a6a7a", letterSpacing:1, marginBottom:6 }}>剩餘可用</div>
+            <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:m.available>=0?"#d6c785":"#e08a8a", lineHeight:1 }}>
+              {m.totalIncome===0&&m.totalOut===0 ? "—" : fmt(m.available)}
+            </div>
+          </div>
+        </div>
+        <FlowBar parts={parts} height={16} />
+        <div style={{ display:"flex", justifyContent:"space-between", fontSize:10.5, color:"#4a4a5a", marginTop:7 }}>
+          <span>收入 100%</span>
+          <span>已分配 {m.pctSpent.toFixed(0)}%</span>
+        </div>
+      </div>
+
+      <div style={SS.section}>
+        <div style={SS.sectionTitle}>錢流到哪裡</div>
+        {parts.length===0 && <div style={{ color:"#3a3a4a", fontSize:13, padding:"6px 0" }}>尚無資料</div>}
+        <div style={{ display:"flex", flexDirection:"column", gap:13 }}>
+          {parts.map(p=>{
+            const pct = (p.value/denom)*100;
+            return (
+              <div key={p.key}>
+                <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:5 }}>
+                  <span style={{ width:9, height:9, borderRadius:3, background:p.color, flexShrink:0 }} />
+                  <span style={{ flex:1, color:"#c4c4d4", fontSize:13.5 }}>{p.label}</span>
+                  <span style={{ color:"#7a7a8a", fontSize:11.5, fontVariantNumeric:"tabular-nums" }}>{pct.toFixed(0)}%</span>
+                  <span style={{ color:"#e0dce8", fontSize:13.5, fontVariantNumeric:"tabular-nums", width:78, textAlign:"right" }}>{fmt(p.value)}</span>
+                </div>
+                <div style={{ background:"#1a1a24", borderRadius:4, height:5, overflow:"hidden", marginLeft:17 }}>
+                  <div className="bar-fill" style={{ height:"100%", width:Math.min(100,pct)+"%", background:p.color, borderRadius:4 }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:9 }}>
+        <SummaryCard label="支出合計" value={fmt(m.totalOut)} color={CAT.big} accent />
+        <SummaryCard label="儲蓄＋投資" value={fmt(m.totalSaveInv)} color={CAT.saving} accent />
+      </div>
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════
+// C — 環形儀表板版
+// ════════════════════════════════════════════════════════════════════
+function DashboardC({ m }) {
+  const cats = spendCats(m);
+  const empty = m.totalIncome===0 && m.totalOut===0;
+  return (
+    <div className="panel">
+      <div style={{ background:"linear-gradient(150deg,#1b1b2c,#141420)", border:"1px solid #2a2a3a",
+        borderRadius:20, padding:"20px", marginBottom:12, display:"flex", flexDirection:"column", alignItems:"center" }}>
+        <Gauge pct={m.pctSpent} size={186} thickness={14}
+          color={m.pctSpent>90?"#e08a8a":m.pctSpent>70?"#e0a86a":"#c8b97a"}>
+          <div style={{ fontSize:10, color:"#6a6a7a", letterSpacing:2, textTransform:"uppercase", marginBottom:4 }}>可用</div>
+          <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:27, letterSpacing:-0.5, lineHeight:1,
+            color:m.available>=0?"#d6c785":"#e08a8a" }}>
+            {empty ? "—" : fmt(m.available)}
+          </div>
+          <div style={{ fontSize:11, color:"#5a5a6a", marginTop:6 }}>已支出 {m.pctSpent.toFixed(0)}%</div>
+        </Gauge>
+        <div style={{ display:"flex", gap:24, marginTop:6 }}>
+          <div style={{ textAlign:"center" }}>
+            <div style={{ fontSize:10, color:"#5a5a6a", letterSpacing:1, marginBottom:3 }}>收入</div>
+            <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:CAT.income }}>{m.totalIncome===0?"—":fmtShort(m.totalIncome)}</div>
+          </div>
+          <div style={{ width:1, background:"#26263200" }} />
+          <div style={{ textAlign:"center" }}>
+            <div style={{ fontSize:10, color:"#5a5a6a", letterSpacing:1, marginBottom:3 }}>支出</div>
+            <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:CAT.big }}>{m.totalOut===0?"—":fmtShort(m.totalOut)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style={SS.section}>
+        <div style={{ display:"flex", gap:16, alignItems:"center" }}>
+          <Donut segments={cats.length?cats:[{value:1,color:"#20202c"}]} size={120} thickness={15}>
+            <div style={{ fontSize:9.5, color:"#5a5a6a", letterSpacing:1 }}>支出</div>
+            <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:15, color:"#e0dce8" }}>{m.totalOut===0?"—":fmtShort(m.totalOut)}</div>
+          </Donut>
+          <div style={{ flex:1, display:"flex", flexDirection:"column", gap:9 }}>
+            {cats.length===0 && <div style={{ color:"#3a3a4a", fontSize:13 }}>尚無支出資料</div>}
+            {cats.map(c=>(
+              <LegendDot key={c.key} color={c.color} label={c.label} value={fmt(c.value)} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div style={SS.section}>
+        <div style={SS.sectionTitle}>固定支出 · 付款分配</div>
+        {m.payerSummary.filter(p=>p.total>0).map(({payer,total})=>(
+          <div key={payer} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 0", borderBottom:"1px solid #1b1b26" }}>
+            <PayerBadge payer={payer} />
+            <span style={{ color:"#e0dce8", fontVariantNumeric:"tabular-nums", fontSize:14 }}>{fmt(total)}</span>
+          </div>
+        ))}
+        {m.payerSummary.every(p=>p.total===0) && <div style={{ color:"#3a3a4a", fontSize:13, padding:"6px 0" }}>尚無資料</div>}
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { DashboardA, DashboardB, DashboardC });
+
+})();
+</script>
+
+<script type="text/babel" data-presets="react">
+;(function(){
+// ── app.jsx ── main application ──────────────────────────────────────
+const { useState, useEffect, useCallback, useMemo, useRef } = React;
+const {
+  PAYERS, PAYER_COLOR, OWNERS, OWNER_COLOR, CAT,
+  fmt, num, uid, Icon, AreaTrend,
+  PayerSelect, OwnerSelect, OwnerBadge, AmtInput, IncomeRow, SummaryCard,
+  DashboardA, DashboardB, DashboardC, SS,
+} = window;
+
+// ── Storage: local cache + optional Google Sheet cloud ──────────────
+const STORAGE_KEY  = "family_finance_app_v1";
+const VAR_KEY      = "family_finance_dashvar_v1";
+const CLOUD_URL_KEY = "family_finance_cloud_url_v1";
+const CLOUD_TOK_KEY = "family_finance_cloud_token_v1";
+
+async function loadData() {
+  try { const v = localStorage.getItem(STORAGE_KEY); return v ? JSON.parse(v) : null; }
+  catch { return null; }
+}
+async function saveData(data) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+  catch (e) { console.error("save failed", e); }
+}
+
+// build the full persisted object (injects this month's history snapshot)
+function buildFull(d) {
+  const snap = {
+    income: num(d.incomeA)+num(d.incomeB)
+      + d.bonusesA.reduce((s,b)=>s+num(b.amount),0)
+      + d.bonusesB.reduce((s,b)=>s+num(b.amount),0),
+    saving: num(d.saving), investment: num(d.investment),
+  };
+  return { ...d, monthlyHistory: { ...(d.monthlyHistory||{}), [d.month]: snap } };
+}
+// compare ignoring volatile sync fields
+function cleanJson(o) { const { _ts, _by, ...rest } = o || {}; return JSON.stringify(rest); }
+function buildUrl(url, token) {
+  if (!url) return "";
+  if (!token) return url;
+  return url + (url.includes("?") ? "&" : "?") + "token=" + encodeURIComponent(token);
+}
+async function cloudGet(url, token) {
+  // JSONP read — bypasses CORS entirely (Apps Script GET is often CORS-blocked)
+  return new Promise((resolve, reject) => {
+    const cb = "__ff_cb_" + Math.random().toString(36).slice(2);
+    const s = document.createElement("script");
+    let done = false;
+    const cleanup = () => { try { delete window[cb]; } catch {} if (s.parentNode) s.parentNode.removeChild(s); clearTimeout(timer); };
+    const timer = setTimeout(() => { if (!done) { cleanup(); reject(new Error("timeout")); } }, 12000);
+    window[cb] = (data) => { done = true; cleanup(); resolve(data || null); };
+    s.onerror = () => { cleanup(); reject(new Error("script load error")); };
+    const u = buildUrl(url, token);
+    s.src = u + (u.includes("?") ? "&" : "?") + "callback=" + cb + "&t=" + Date.now();
+    document.head.appendChild(s);
+  });
+}
+async function cloudPut(url, token, data) {
+  // no-cors plain-text POST — always delivers the body; response is opaque (can't read, don't need to)
+  await fetch(buildUrl(url, token), {
+    method: "POST", mode: "no-cors", redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(data),
+  });
+  return true;
+}
+const adopt = (o) => ({ ...DEFAULT, ...o, bonusesA: o.bonusesA||[], bonusesB: o.bonusesB||[] });
+
+// when true → render full-screen for real devices (no mock iPhone frame)
+const DEPLOY = typeof window !== "undefined" && !!window.DEPLOY_MODE;
+
+const DEFAULT = {
+  month: new Date().toISOString().slice(0, 7),
+  incomeA: "", incomeB: "",
+  bonusesA: [], bonusesB: [],
+  fixedExpenses: [
+    { id: 1, label: "房租",      amount: "", payer: "共同扣" },
+    { id: 2, label: "保險",      amount: "", payer: "共同扣" },
+    { id: 3, label: "網路/電話", amount: "", payer: "共同扣" },
+  ],
+  bigExpenses: [],
+  creditCardA: "", creditCardB: "",
+  saving: "", investment: "",
+  monthlyHistory: {},
+  activeUser: null,
+};
+
+const TABS = [
+  ["dashboard", "總覽", "dashboard"],
+  ["income",    "收入", "income"],
+  ["fixed",     "固定", "fixed"],
+  ["big",       "大筆", "big"],
+  ["savings",   "儲蓄", "savings"],
+];
+
+function App() {
+  const [d, setD]           = useState(DEFAULT);
+  const [loaded, setLoaded] = useState(false);
+  const [tab, setTab]       = useState("dashboard");
+  const [saved, setSaved]   = useState(false);
+  const [dashVar, setDashVar] = useState("A");
+
+  // cloud sync state
+  const [cloudUrl, setCloudUrl]     = useState("");
+  const [cloudToken, setCloudToken] = useState("");
+  const [syncStatus, setSyncStatus] = useState("off"); // off | syncing | synced | error
+  const [showSettings, setShowSettings] = useState(false);
+  const [urlInput, setUrlInput] = useState("");
+  const [tokInput, setTokInput] = useState("");
+  const lastSyncedRef = useRef("");
+  const cloudRef = useRef({ url:"", token:"" });
+  useEffect(() => { cloudRef.current = { url:cloudUrl, token:cloudToken }; }, [cloudUrl, cloudToken]);
+
+  const [nFL, setNFL] = useState(""); const [nFA, setNFA] = useState(""); const [nFP, setNFP] = useState("共同扣");
+  const [nBL, setNBL] = useState(""); const [nBA, setNBA] = useState(""); const [nBO, setNBO] = useState("共同");
+  const [nBALabel, setNBALabel] = useState(""); const [nBAAmt, setNBAAmt] = useState("");
+  const [nBBLabel, setNBBLabel] = useState(""); const [nBBAmt, setNBBAmt] = useState("");
+
+  // ── initial load (local first, then pull cloud if configured) ──────
+  useEffect(() => {
+    const u  = localStorage.getItem(CLOUD_URL_KEY) || "";
+    const tk = localStorage.getItem(CLOUD_TOK_KEY) || "";
+    setCloudUrl(u); setCloudToken(tk); setUrlInput(u); setTokInput(tk);
+    loadData().then(async (local) => {
+      if (local) setD(adopt(local));
+      try { const v = localStorage.getItem(VAR_KEY); if (v) setDashVar(v); } catch {}
+      setLoaded(true);
+      if (u) {
+        setSyncStatus("syncing");
+        try {
+          const remote = await cloudGet(u, tk);
+          if (remote && remote.fixedExpenses) {
+            lastSyncedRef.current = cleanJson(buildFull(adopt(remote)));
+            setD(adopt(remote));
+          } else if (local) {
+            lastSyncedRef.current = cleanJson(buildFull(adopt(local)));
+          }
+          setSyncStatus("synced");
+        } catch (e) { console.error(e); setSyncStatus("error"); }
+      }
+    });
+  }, []);
+
+  useEffect(() => { try { localStorage.setItem(VAR_KEY, dashVar); } catch {} }, [dashVar]);
+
+  // ── autosave: local cache + push to cloud only when content changed ─
+  useEffect(() => {
+    if (!loaded) return;
+    const t = setTimeout(() => {
+      const full = buildFull(d);
+      saveData(full);
+      const { url, token } = cloudRef.current;
+      if (url) {
+        const clean = cleanJson(full);
+        if (clean !== lastSyncedRef.current) {
+          setSyncStatus("syncing");
+          cloudPut(url, token, { ...full, _ts: Date.now(), _by: d.activeUser || null })
+            .then(() => { lastSyncedRef.current = clean; setSyncStatus("synced");
+              setSaved(true); setTimeout(() => setSaved(false), 1200); })
+            .catch((e) => { console.error(e); setSyncStatus("error"); });
+        }
+      } else {
+        setSaved(true); setTimeout(() => setSaved(false), 1200);
+      }
+    }, 700);
+    return () => clearTimeout(t);
+  }, [d, loaded]);
+
+  // ── poll cloud for the partner's changes ───────────────────────────
+  useEffect(() => {
+    if (!loaded || !cloudUrl) return;
+    const iv = setInterval(async () => {
+      const ae = document.activeElement;
+      if (ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName)) return; // don't clobber while typing
+      try {
+        const remote = await cloudGet(cloudRef.current.url, cloudRef.current.token);
+        if (!remote || !remote.fixedExpenses) return;
+        const clean = cleanJson(buildFull(adopt(remote)));
+        if (clean !== lastSyncedRef.current) {
+          lastSyncedRef.current = clean;
+          setD(adopt(remote));
+        }
+        setSyncStatus("synced");
+      } catch (e) { setSyncStatus("error"); }
+    }, 9000);
+    return () => clearInterval(iv);
+  }, [loaded, cloudUrl, cloudToken]);
+
+  // ── connect / disconnect cloud ─────────────────────────────────────
+  const connectCloud = async () => {
+    const u = urlInput.trim(), tk = tokInput.trim();
+    localStorage.setItem(CLOUD_URL_KEY, u);
+    localStorage.setItem(CLOUD_TOK_KEY, tk);
+    setCloudUrl(u); setCloudToken(tk); cloudRef.current = { url:u, token:tk };
+    if (!u) { setSyncStatus("off"); return; }
+    setSyncStatus("syncing");
+    try {
+      const remote = await cloudGet(u, tk);
+      if (remote && remote.fixedExpenses) {
+        lastSyncedRef.current = cleanJson(buildFull(adopt(remote)));
+        setD(adopt(remote));
+      } else {
+        const full = buildFull(d);
+        await cloudPut(u, tk, { ...full, _ts: Date.now(), _by: d.activeUser || null });
+        lastSyncedRef.current = cleanJson(full);
+      }
+      setSyncStatus("synced");
+    } catch (e) { console.error(e); setSyncStatus("error"); }
+  };
+  const disconnectCloud = () => {
+    localStorage.removeItem(CLOUD_URL_KEY); localStorage.removeItem(CLOUD_TOK_KEY);
+    setCloudUrl(""); setCloudToken(""); setUrlInput(""); setTokInput("");
+    cloudRef.current = { url:"", token:"" }; setSyncStatus("off");
+  };
+
+  const upd = useCallback((patch) => setD((p) => ({ ...p, ...patch })), []);
+
+  // ── Calcs ─────────────────────────────────────────────────────────
+  const m = useMemo(() => {
+    const bonusTotalA = d.bonusesA.reduce((s,b)=>s+num(b.amount),0);
+    const bonusTotalB = d.bonusesB.reduce((s,b)=>s+num(b.amount),0);
+    const totalIncome = num(d.incomeA)+num(d.incomeB)+bonusTotalA+bonusTotalB;
+    const totalFixed  = d.fixedExpenses.reduce((s,e)=>s+num(e.amount),0);
+    const totalBig    = d.bigExpenses.reduce((s,e)=>s+num(e.amount),0);
+    const totalCC     = num(d.creditCardA)+num(d.creditCardB);
+    const totalSaving = num(d.saving);
+    const totalInvest = num(d.investment);
+    const totalSaveInv= totalSaving+totalInvest;
+    const totalOut    = totalFixed+totalBig+totalCC+totalSaveInv;
+    const available   = totalIncome - totalOut;
+    const pctSpent    = totalIncome > 0 ? Math.min(100,(totalOut/totalIncome)*100) : 0;
+    const payerSummary = PAYERS.map(p=>({ payer:p,
+      total:d.fixedExpenses.filter(e=>e.payer===p).reduce((s,e)=>s+num(e.amount),0) }));
+    return { bonusTotalA, bonusTotalB, totalIncome, totalFixed, totalBig, totalCC,
+      totalSaving, totalInvest, totalSaveInv, totalOut, available, pctSpent,
+      payerSummary, bigExpenses:d.bigExpenses };
+  }, [d]);
+
+  const historyData = useMemo(() => Object.entries(d.monthlyHistory||{})
+    .sort(([a],[b])=>a.localeCompare(b))
+    .map(([month,v])=>({ label:month.slice(5)+"月", 儲蓄:v.saving||0, 投資:v.investment||0, 累積:(v.saving||0)+(v.investment||0) })),
+    [d.monthlyHistory]);
+  const cumSaving     = historyData.reduce((s,r)=>s+r["儲蓄"],0);
+  const cumInvestment = historyData.reduce((s,r)=>s+r["投資"],0);
+
+  // ── Helpers ───────────────────────────────────────────────────────
+  const addFixed = () => { if (!nFL.trim()) return;
+    upd({ fixedExpenses:[...d.fixedExpenses,{id:uid(),label:nFL.trim(),amount:nFA,payer:nFP}] }); setNFL(""); setNFA(""); };
+  const removeFixed = (id) => upd({ fixedExpenses:d.fixedExpenses.filter(e=>e.id!==id) });
+  const editFixed = (id,f,v) => upd({ fixedExpenses:d.fixedExpenses.map(e=>e.id===id?{...e,[f]:v}:e) });
+  const addBig = () => { if (!nBL.trim()) return;
+    upd({ bigExpenses:[...d.bigExpenses,{ id:uid(), label:nBL.trim(), amount:nBA, owner:nBO,
+      date:new Date().toLocaleDateString("zh-TW"), updatedBy:d.activeUser||"—" }]}); setNBL(""); setNBA(""); };
+  const removeBig = (id) => upd({ bigExpenses:d.bigExpenses.filter(e=>e.id!==id) });
+  const addBonusA = () => { if (!nBALabel.trim()) return;
+    upd({ bonusesA:[...d.bonusesA,{id:uid(),label:nBALabel.trim(),amount:nBAAmt}] }); setNBALabel(""); setNBAAmt(""); };
+  const addBonusB = () => { if (!nBBLabel.trim()) return;
+    upd({ bonusesB:[...d.bonusesB,{id:uid(),label:nBBLabel.trim(),amount:nBBAmt}] }); setNBBLabel(""); setNBBAmt(""); };
+  const removeBonusA = (id) => upd({ bonusesA:d.bonusesA.filter(b=>b.id!==id) });
+  const removeBonusB = (id) => upd({ bonusesB:d.bonusesB.filter(b=>b.id!==id) });
+
+  if (!loaded) return (
+    <div style={{ display:"flex", alignItems:"center", justifyContent:"center", height:"100%",
+      background:"#0f1117", color:"#c8b97a", fontFamily:"'DM Serif Display',serif", fontSize:22 }}>載入中…</div>
+  );
+
+  const Dash = { A:DashboardA, B:DashboardB, C:DashboardC }[dashVar];
+
+  return (
+    <div style={{ height:"100%", display:"flex", flexDirection:"column", background:"#0f1117",
+      color:"#e0dce8", fontFamily:"'DM Sans',sans-serif", position:"relative" }}>
+
+      {/* ── Header ── */}
+      <div style={{ flexShrink:0, paddingTop:DEPLOY?"calc(env(safe-area-inset-top, 0px) + 14px)":50, background:"#0c0c14", borderBottom:"1px solid #1c1c28" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"0 18px 9px" }}>
+          <span style={{ fontSize:10.5, color:"#5a5a6a", letterSpacing:1 }}>目前使用者</span>
+          <div style={{ display:"flex", gap:7 }}>
+            {["老公","老婆"].map(p=>(
+              <button key={p} onClick={()=>upd({activeUser:d.activeUser===p?null:p})}
+                style={{ border:"1px solid", borderRadius:20, padding:"5px 14px", fontSize:12, cursor:"pointer",
+                  fontFamily:"'DM Sans',sans-serif", transition:"all .15s", whiteSpace:"nowrap",
+                  background:d.activeUser===p?OWNER_COLOR[p]+"33":"transparent",
+                  borderColor:d.activeUser===p?OWNER_COLOR[p]+"88":"#2a2a3a",
+                  color:d.activeUser===p?OWNER_COLOR[p]:"#5a5a6a" }}>
+                {d.activeUser===p?"✓ ":""}{p}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"4px 18px 14px" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+            <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:24, color:"#d6c785", letterSpacing:0.5 }}>家庭財務</span>
+            {(() => {
+              const meta = { off:{t:"本機",c:"#7a7a8a"}, syncing:{t:"同步中",c:"#c8b97a"},
+                synced:{t:"已同步",c:"#7fb88f"}, error:{t:"連線失敗",c:"#d88a8a"} }[syncStatus];
+              return (
+                <button onClick={()=>setShowSettings(true)}
+                  style={{ display:"flex", alignItems:"center", gap:5, background:meta.c+"18",
+                    border:"1px solid "+meta.c+"44", color:meta.c, borderRadius:20, padding:"4px 10px 4px 8px",
+                    fontSize:10.5, cursor:"pointer", fontFamily:"'DM Sans',sans-serif", whiteSpace:"nowrap" }}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" style={{ flexShrink:0 }}>
+                    <path d="M7 18h9a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 6 9.5 3.75 3.75 0 0 0 7 18z"
+                      fill="none" stroke={meta.c} strokeWidth="1.8" strokeLinejoin="round"/>
+                    {syncStatus==="syncing" && <circle cx="12" cy="13" r="1.6" fill={meta.c}/>}
+                  </svg>
+                  {meta.t}
+                </button>
+              );
+            })()}
+          </div>
+          <input type="month" value={d.month} onChange={e=>upd({month:e.target.value})}
+            style={{ background:"#1a1a24", border:"1px solid #2a2a3a", borderRadius:9, color:"#c8b97a",
+              padding:"7px 10px", fontSize:12, outline:"none", cursor:"pointer" }} />
+        </div>
+      </div>
+
+      {/* ── Scrollable content ── */}
+      <div style={{ flex:1, overflow:"auto", WebkitOverflowScrolling:"touch", padding:"14px 14px 18px" }}>
+
+        {tab==="dashboard" && (
+          <div>
+            <div style={{ display:"flex", alignItems:"center", gap:8, margin:"2px 2px 8px" }}>
+              <span style={{ fontSize:10.5, color:"#6a6a7a", letterSpacing:1.5 }}>總覽呈現方式</span>
+              <div style={{ flex:1, height:1, background:"#1c1c28" }} />
+            </div>
+            <div style={{ display:"flex", gap:4, background:"#14141e", border:"1px solid #1e1e2a",
+              borderRadius:12, padding:4, marginBottom:9 }}>
+              {[["A","重點卡片"],["B","收支分配"],["C","環形儀表"]].map(([k,lbl])=>(
+                <button key={k} onClick={()=>setDashVar(k)}
+                  style={{ flex:1, border:"none", borderRadius:9, padding:"9px 0", fontSize:12.5, cursor:"pointer",
+                    fontFamily:"'DM Sans',sans-serif", fontWeight:600, transition:"all .18s",
+                    background:dashVar===k?"#c8b97a22":"transparent",
+                    color:dashVar===k?"#d6c785":"#6a6a7a",
+                    boxShadow:dashVar===k?"inset 0 0 0 1px #c8b97a55":"none" }}>
+                  {lbl}
+                </button>
+              ))}
+            </div>
+            <div style={{ fontSize:11.5, color:"#5e5e6e", lineHeight:1.5, margin:"0 2px 13px" }}>
+              {{ A:"大數字＋分類卡片，把每一筆收支清楚條列。",
+                 B:"沿著一條彩色長條，看收入被分配到哪些地方。",
+                 C:"環形儀表與甜甜圈，一眼看出支出佔比與剩餘。" }[dashVar]}
+            </div>
+            <Dash m={m} />
+          </div>
+        )}
+
+        {tab==="income" && (
+          <div className="panel">
+            <div style={{ ...SS.section, borderColor:OWNER_COLOR["老公"]+"33" }}>
+              <div style={{ ...SS.sectionTitle, color:OWNER_COLOR["老公"] }}>老公收入</div>
+              <IncomeRow label="底薪" value={d.incomeA} onChange={v=>upd({incomeA:v})} color={OWNER_COLOR["老公"]} />
+              {d.bonusesA.map(b=>(
+                <div key={b.id} style={{ display:"flex", alignItems:"center", gap:7, padding:"9px 0", borderBottom:"1px solid #1b1b26" }}>
+                  <span style={{ flex:1, fontSize:13.5, color:"#b0b0c0" }}>{b.label}</span>
+                  <span style={{ color:"#e0cb84", fontSize:13.5, fontVariantNumeric:"tabular-nums" }}>{fmt(b.amount)}</span>
+                  <button className="del-btn" onClick={()=>removeBonusA(b.id)} style={SS.delBtn}>✕</button>
+                </div>
+              ))}
+              <div style={{ ...SS.editRow, marginTop:11 }}>
+                <input style={{ ...SS.editInput, flex:2 }} value={nBALabel} onChange={e=>setNBALabel(e.target.value)}
+                  placeholder="浮動項目（如：年終）" onKeyDown={e=>e.key==="Enter"&&addBonusA()} />
+                <AmtInput value={nBAAmt} onChange={setNBAAmt} onEnter={addBonusA} width={92} />
+                <button onClick={addBonusA} style={SS.addBtn}>＋</button>
+              </div>
+              <div style={{ display:"flex", justifyContent:"space-between", paddingTop:11, fontSize:13.5, fontWeight:600 }}>
+                <span style={{ color:"#6a6a7a" }}>老公小計</span>
+                <span style={{ color:OWNER_COLOR["老公"] }}>{fmt(num(d.incomeA)+m.bonusTotalA)}</span>
+              </div>
+            </div>
+
+            <div style={{ ...SS.section, borderColor:OWNER_COLOR["老婆"]+"33" }}>
+              <div style={{ ...SS.sectionTitle, color:OWNER_COLOR["老婆"] }}>老婆收入</div>
+              <IncomeRow label="底薪" value={d.incomeB} onChange={v=>upd({incomeB:v})} color={OWNER_COLOR["老婆"]} />
+              {d.bonusesB.map(b=>(
+                <div key={b.id} style={{ display:"flex", alignItems:"center", gap:7, padding:"9px 0", borderBottom:"1px solid #1b1b26" }}>
+                  <span style={{ flex:1, fontSize:13.5, color:"#b0b0c0" }}>{b.label}</span>
+                  <span style={{ color:"#e0cb84", fontSize:13.5, fontVariantNumeric:"tabular-nums" }}>{fmt(b.amount)}</span>
+                  <button className="del-btn" onClick={()=>removeBonusB(b.id)} style={SS.delBtn}>✕</button>
+                </div>
+              ))}
+              <div style={{ ...SS.editRow, marginTop:11 }}>
+                <input style={{ ...SS.editInput, flex:2 }} value={nBBLabel} onChange={e=>setNBBLabel(e.target.value)}
+                  placeholder="浮動項目（如：獎金）" onKeyDown={e=>e.key==="Enter"&&addBonusB()} />
+                <AmtInput value={nBBAmt} onChange={setNBBAmt} onEnter={addBonusB} width={92} />
+                <button onClick={addBonusB} style={SS.addBtn}>＋</button>
+              </div>
+              <div style={{ display:"flex", justifyContent:"space-between", paddingTop:11, fontSize:13.5, fontWeight:600 }}>
+                <span style={{ color:"#6a6a7a" }}>老婆小計</span>
+                <span style={{ color:OWNER_COLOR["老婆"] }}>{fmt(num(d.incomeB)+m.bonusTotalB)}</span>
+              </div>
+            </div>
+            <div style={SS.totalRow}><span>家庭總收入</span><span style={{ color:CAT.income }}>{fmt(m.totalIncome)}</span></div>
+          </div>
+        )}
+
+        {tab==="fixed" && (
+          <div className="panel">
+            <div style={SS.section}>
+              <div style={SS.sectionTitle}>每月固定支出</div>
+              <div style={{ display:"grid", gridTemplateColumns:"auto 1fr auto auto", gap:"7px", alignItems:"center", marginBottom:7 }}>
+                <span style={{ fontSize:10, color:"#4a4a5a", letterSpacing:1 }}>付款</span>
+                <span style={{ fontSize:10, color:"#4a4a5a", letterSpacing:1 }}>項目</span>
+                <span style={{ fontSize:10, color:"#4a4a5a", letterSpacing:1, textAlign:"right" }}>金額</span>
+                <span/>
+              </div>
+              {d.fixedExpenses.map(e=>(
+                <div key={e.id} style={{ display:"grid", gridTemplateColumns:"auto 1fr auto auto", gap:"7px", alignItems:"center", marginBottom:7 }}>
+                  <PayerSelect value={e.payer} onChange={v=>editFixed(e.id,"payer",v)} />
+                  <input style={SS.editInput} value={e.label} onChange={ev=>editFixed(e.id,"label",ev.target.value)} placeholder="項目名稱" />
+                  <AmtInput value={e.amount} onChange={v=>editFixed(e.id,"amount",v)} width={92} />
+                  <button className="del-btn" onClick={()=>removeFixed(e.id)} style={SS.delBtn}>✕</button>
+                </div>
+              ))}
+              <div style={{ display:"grid", gridTemplateColumns:"auto 1fr auto auto", gap:"7px", alignItems:"center", marginTop:12 }}>
+                <PayerSelect value={nFP} onChange={setNFP} />
+                <input style={SS.editInput} value={nFL} onChange={e=>setNFL(e.target.value)}
+                  placeholder="新增項目…" onKeyDown={e=>e.key==="Enter"&&addFixed()} />
+                <AmtInput value={nFA} onChange={setNFA} onEnter={addFixed} width={92} />
+                <button onClick={addFixed} style={SS.addBtn}>＋</button>
+              </div>
+            </div>
+
+            {PAYERS.map(p=>{
+              const items=d.fixedExpenses.filter(e=>e.payer===p);
+              if(!items.length) return null;
+              const color=PAYER_COLOR[p];
+              return (
+                <div key={p} style={{ ...SS.section, borderColor:color+"44" }}>
+                  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
+                    <div style={{ ...SS.sectionTitle, color, marginBottom:0 }}>{p}的項目</div>
+                    <span style={{ fontSize:13.5, color, fontWeight:600 }}>{fmt(items.reduce((s,e)=>s+num(e.amount),0))}</span>
+                  </div>
+                  {items.map(e=>(
+                    <div key={e.id} style={SS.listRow}>
+                      <span style={{ color:"#c0c0d0" }}>{e.label}</span>
+                      <span style={{ color:"#e0cb84", fontVariantNumeric:"tabular-nums" }}>{fmt(e.amount)}</span>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+            <div style={SS.totalRow}><span>固定支出合計</span><span style={{ color:CAT.fixed }}>{fmt(m.totalFixed)}</span></div>
+          </div>
+        )}
+
+        {tab==="big" && (
+          <div className="panel">
+            {!d.activeUser && (
+              <div style={{ background:"#171510", border:"1px solid #c8b97a33", borderRadius:12,
+                padding:"11px 14px", marginBottom:11, fontSize:12, color:"#8a7a50", display:"flex", gap:9, alignItems:"center" }}>
+                <span>💡</span><span>請先在上方選擇「老公」或「老婆」，新增項目才會記錄是誰填的</span>
+              </div>
+            )}
+            <div style={SS.section}>
+              <div style={SS.sectionTitle}>信用卡費（本月帳單）</div>
+              <IncomeRow label="老公信用卡" value={d.creditCardA} onChange={v=>upd({creditCardA:v})} color={OWNER_COLOR["老公"]} />
+              <IncomeRow label="老婆信用卡" value={d.creditCardB} onChange={v=>upd({creditCardB:v})} color={OWNER_COLOR["老婆"]} />
+              <div style={{ display:"flex", justifyContent:"space-between", paddingTop:11, fontSize:13.5, fontWeight:600 }}>
+                <span style={{ color:"#a0a0b0" }}>信用卡合計</span>
+                <span style={{ color:CAT.cc }}>{fmt(m.totalCC)}</span>
+              </div>
+            </div>
+
+            <div style={SS.section}>
+              <div style={SS.sectionTitle}>其他大筆支出</div>
+              {d.bigExpenses.length===0 && <div style={{ color:"#3a3a4a", textAlign:"center", padding:"18px 0", fontSize:13 }}>尚未新增</div>}
+              {d.bigExpenses.map(e=>(
+                <div key={e.id} style={{ display:"flex", alignItems:"center", gap:9, padding:"10px 0", borderBottom:"1px solid #1b1b26" }}>
+                  <OwnerBadge owner={e.owner} small />
+                  <div style={{ flex:1 }}>
+                    <div style={{ color:"#e0dce8", fontSize:14 }}>{e.label}</div>
+                    <div style={{ color:"#4a4a5a", fontSize:10.5, marginTop:2 }}>{e.date} · by {e.updatedBy}</div>
+                  </div>
+                  <span style={{ color:"#e0cb84", fontVariantNumeric:"tabular-nums", fontSize:14 }}>{fmt(e.amount)}</span>
+                  <button className="del-btn" onClick={()=>removeBig(e.id)} style={SS.delBtn}>✕</button>
+                </div>
+              ))}
+              <div style={{ ...SS.editRow, marginTop:14 }}>
+                <OwnerSelect value={nBO} onChange={setNBO} />
+                <input style={{ ...SS.editInput, flex:2 }} value={nBL} onChange={e=>setNBL(e.target.value)}
+                  placeholder="支出項目（如：機票）" onKeyDown={e=>e.key==="Enter"&&addBig()} />
+                <AmtInput value={nBA} onChange={setNBA} onEnter={addBig} width={84} />
+                <button onClick={addBig} style={SS.addBtn}>＋</button>
+              </div>
+            </div>
+            <div style={SS.totalRow}><span>大筆支出合計</span><span style={{ color:CAT.big }}>{fmt(m.totalBig)}</span></div>
+          </div>
+        )}
+
+        {tab==="savings" && (
+          <div className="panel">
+            <div style={SS.section}>
+              <div style={SS.sectionTitle}>本月儲蓄 ／ 投資</div>
+              <IncomeRow label="儲蓄金額" value={d.saving}     onChange={v=>upd({saving:v})}     color={CAT.saving} />
+              <IncomeRow label="投資金額" value={d.investment} onChange={v=>upd({investment:v})} color={CAT.invest} />
+              <div style={{ display:"flex", justifyContent:"space-between", paddingTop:11, fontSize:13.5, fontWeight:600 }}>
+                <span style={{ color:"#a0a0b0" }}>本月合計</span>
+                <span style={{ color:"#c8b97a" }}>{fmt(m.totalSaveInv)}</span>
+              </div>
+            </div>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:9, marginBottom:11 }}>
+              <SummaryCard label="累積儲蓄" value={fmt(cumSaving)}               color={CAT.saving} />
+              <SummaryCard label="累積投資" value={fmt(cumInvestment)}           color={CAT.invest} />
+              <SummaryCard label="總累積"   value={fmt(cumSaving+cumInvestment)} color={CAT.avail} accent />
+            </div>
+            {historyData.length>=2 ? (
+              <div style={SS.section}>
+                <div style={SS.sectionTitle}>累積走勢</div>
+                <AreaTrend data={historyData} height={172} lines={[
+                  { key:"儲蓄", color:CAT.saving },
+                  { key:"投資", color:CAT.invest },
+                  { key:"累積", color:CAT.avail, dash:true },
+                ]} />
+                <div style={{ display:"flex", justifyContent:"center", gap:18, marginTop:6 }}>
+                  {[["儲蓄",CAT.saving],["投資",CAT.invest],["累積",CAT.avail]].map(([l,c])=>(
+                    <div key={l} style={{ display:"flex", alignItems:"center", gap:6, fontSize:11.5, color:"#9a9aaa" }}>
+                      <span style={{ width:10, height:3, borderRadius:2, background:c }} />{l}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div style={{ ...SS.section, textAlign:"center", color:"#3a3a4a", fontSize:13, padding:"28px 16px" }}>
+                記錄 2 個月以上後，這裡會出現走勢圖 📈
+              </div>
+            )}
+            {historyData.length>0 && (
+              <div style={SS.section}>
+                <div style={SS.sectionTitle}>歷史紀錄</div>
+                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr 1fr" }}>
+                  {["月份","儲蓄","投資","合計"].map(h=>(
+                    <div key={h} style={{ fontSize:10, color:"#4a4a5a", letterSpacing:1, padding:"4px 0 8px" }}>{h}</div>
+                  ))}
+                  {[...historyData].reverse().map((r,i)=>(
+                    [r.label,fmt(r["儲蓄"]),fmt(r["投資"]),fmt(r["累積"])].map((cell,j)=>(
+                      <div key={i+"-"+j} style={{ fontSize:12,
+                        color:j===3?"#c8b97a":j===0?"#6a6a7a":"#b0b0c0",
+                        padding:"7px 0", borderTop:i===0?"none":"1px solid #1b1b26",
+                        fontVariantNumeric:"tabular-nums" }}>{cell}</div>
+                    ))
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ── Bottom tab bar ── */}
+      <div style={{ flexShrink:0, display:"flex", background:"#0b0b12", borderTop:"1px solid #1c1c28",
+        paddingBottom:DEPLOY?"calc(env(safe-area-inset-bottom, 0px) + 10px)":24, paddingTop:8 }}>
+        {TABS.map(([key,label,icon])=>{
+          const active = tab===key;
+          return (
+            <button key={key} onClick={()=>setTab(key)}
+              style={{ flex:1, background:"none", border:"none", cursor:"pointer", padding:"4px 0",
+                display:"flex", flexDirection:"column", alignItems:"center", gap:4,
+                color:active?"#d6c785":"#54545f", transition:"color .18s", fontFamily:"'DM Sans',sans-serif" }}>
+              <Icon name={icon} size={23} sw={active?1.9:1.6} />
+              <span style={{ fontSize:10.5, fontWeight:active?600:400, letterSpacing:0.5 }}>{label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── Cloud settings sheet ── */}
+      {showSettings && (
+        <div onClick={()=>setShowSettings(false)} style={{ position:"absolute", inset:0, zIndex:80,
+          background:"rgba(6,6,10,0.72)", backdropFilter:"blur(3px)", display:"flex",
+          alignItems:"flex-end", animation:"fadeIn .2s ease both" }}>
+          <div onClick={e=>e.stopPropagation()} style={{ width:"100%", background:"#12121c",
+            borderTop:"1px solid #2a2a3a", borderRadius:"22px 22px 0 0", padding:"18px 18px 40px",
+            maxHeight:"86%", overflow:"auto" }}>
+            <div style={{ width:38, height:4, borderRadius:4, background:"#2e2e3a", margin:"0 auto 16px" }} />
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}>
+              <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:20, color:"#d6c785" }}>雲端同步</span>
+              <button onClick={()=>setShowSettings(false)} style={{ ...SS.delBtn, width:34, height:34 }}>✕</button>
+            </div>
+            <p style={{ fontSize:12, color:"#7a7a8a", lineHeight:1.6, marginBottom:16 }}>
+              連到你的 Google Sheet，兩支手機就會同步同一份帳。貼上你部署的 Apps Script 網址即可。
+            </p>
+
+            <div style={{ fontSize:10.5, color:"#6a6a7a", letterSpacing:1, marginBottom:6 }}>APPS SCRIPT 網址</div>
+            <input value={urlInput} onChange={e=>setUrlInput(e.target.value)}
+              placeholder="https://script.google.com/macros/s/…/exec"
+              style={{ ...SS.editInput, marginBottom:12, fontSize:12.5 }} />
+
+            <div style={{ fontSize:10.5, color:"#6a6a7a", letterSpacing:1, marginBottom:6 }}>通行碼（選填，建議設定）</div>
+            <input value={tokInput} onChange={e=>setTokInput(e.target.value)}
+              placeholder="與 Apps Script 內的 TOKEN 相同"
+              style={{ ...SS.editInput, marginBottom:16, fontSize:12.5 }} />
+
+            <div style={{ display:"flex", gap:9, marginBottom:16 }}>
+              <button onClick={connectCloud} style={{ flex:1, background:"#c8b97a22", border:"1px solid #c8b97a66",
+                color:"#d6c785", borderRadius:11, padding:"12px 0", fontSize:13.5, fontWeight:600, cursor:"pointer",
+                fontFamily:"'DM Sans',sans-serif" }}>
+                {cloudUrl ? "重新同步" : "連線並同步"}
+              </button>
+              {cloudUrl && (
+                <button onClick={disconnectCloud} style={{ background:"none", border:"1px solid #2a2a3a",
+                  color:"#8a8a9a", borderRadius:11, padding:"12px 16px", fontSize:13, cursor:"pointer",
+                  fontFamily:"'DM Sans',sans-serif" }}>中斷</button>
+              )}
+            </div>
+
+            <div style={{ display:"flex", alignItems:"center", gap:8, fontSize:12, marginBottom:18 }}>
+              <span style={{ color:"#6a6a7a" }}>狀態</span>
+              <span style={{ color:{off:"#8a8a9a",syncing:"#c8b97a",synced:"#7fb88f",error:"#d88a8a"}[syncStatus] }}>
+                {{ off:"尚未連線（資料只存在這支手機）", syncing:"同步中…",
+                   synced:"已連線・自動同步中", error:"連線失敗，請檢查網址 / 通行碼 / 部署權限" }[syncStatus]}
+              </span>
+            </div>
+
+            <div style={{ background:"#0e0e16", border:"1px solid #1e1e2a", borderRadius:12, padding:"13px 14px" }}>
+              <div style={{ fontSize:10.5, color:"#6a6a7a", letterSpacing:1, marginBottom:9 }}>設定步驟</div>
+              {[
+                "在 Google 雲端新增一個試算表",
+                "擴充功能 → Apps Script，貼上提供的程式碼",
+                "部署 → 新增部署作業 → 類型選「網頁應用程式」",
+                "存取權選「任何人」，複製 /exec 結尾的網址",
+                "把網址貼到上方欄位，按「連線並同步」",
+              ].map((s,i)=>(
+                <div key={i} style={{ display:"flex", gap:9, marginBottom:i<4?8:0, fontSize:12, color:"#a8a8b8", lineHeight:1.5 }}>
+                  <span style={{ flexShrink:0, width:18, height:18, borderRadius:9, background:"#c8b97a22",
+                    color:"#d6c785", fontSize:10.5, display:"flex", alignItems:"center", justifyContent:"center", marginTop:1 }}>{i+1}</span>
+                  <span>{s}</span>
+                </div>
+              ))}
+            </div>
+            <p style={{ fontSize:11, color:"#5a5a6a", lineHeight:1.6, marginTop:13 }}>
+              兩支手機填同一個網址即可共用。資料每隔幾秒自動同步，以最後存檔為準。
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Mount inside iPhone frame on a neutral stage ────────────────────
+function Stage() {
+  if (DEPLOY) {
+    // real-device: fill the viewport, no mock frame
+    return (
+      <div style={{ height:"100dvh", width:"100%", maxWidth:560, margin:"0 auto",
+        background:"#0f1117", overflow:"hidden" }}>
+        <App />
+      </div>
+    );
+  }
+  return (
+    <div style={{ minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center",
+      background:"radial-gradient(circle at 50% 30%, #2a2a32, #16161b 70%)", padding:"32px 16px" }}>
+      <IOSDevice dark width={402} height={874}>
+        <App />
+      </IOSDevice>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Stage />);
+
+})();
+</script>
+
+</body>
+</html>
